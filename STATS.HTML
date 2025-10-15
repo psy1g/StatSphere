@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StatSphere: Your Data Compass</title>
+  <style>
+    :root{
+      --bg:#d2e8ff; /* very light blue */
+      --text:#000000; /* black */
+      --card:#ffffff;
+      --accent:#0b5ed7;
+      --accent-2:#6610f2;
+      --muted:#eef5ff;
+      --border:#c7d8f5;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font-family:"Times New Roman", Times, serif; font-size:12pt;
+      display:flex; flex-direction:column;
+    }
+    header{
+      padding:24px 16px 8px; text-align:center;
+    }
+    .title{font-weight:700; font-size:clamp(24px, 5vw, 40px); line-height:1.1;}
+    .subtitle{margin-top:6px; font-size:clamp(12px, 2vw, 14px); opacity:.8}
+
+    .container{width:min(1100px, 92%); margin:0 auto;}
+
+    .panels{display:grid; grid-template-columns:1fr; gap:16px; margin:18px 0 10px;}
+    @media (min-width: 800px){ .panels{ grid-template-columns: 1fr 1fr; } }
+
+    .panel{
+      background:var(--card); border:1px solid var(--border); border-radius:18px;
+      padding:18px; box-shadow:0 6px 18px rgba(0,0,0,.06);
+      cursor:pointer; transition:transform .15s ease, box-shadow .15s ease;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .panel:hover{ transform:translateY(-2px); box-shadow:0 10px 22px rgba(0,0,0,.08); }
+    .panel h2{ margin:0; font-size:22px; }
+    .badge{ font-size:11px; background:var(--muted); padding:6px 10px; border-radius:999px; border:1px solid var(--border);}
+
+    .sections{ margin: 6px 0 28px; }
+    .section{ display:none; }
+    .section.active{ display:block; }
+
+    .grid{
+      display:grid; gap:16px; grid-template-columns:1fr; margin-top:10px;
+    }
+    @media (min-width: 900px){ .grid{ grid-template-columns:1fr 1fr; } }
+
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; }
+
+    details{ border:1px solid var(--border); border-radius:12px; background:#fff; padding:12px 14px; }
+    details + details{ margin-top:10px; }
+    summary{ cursor:pointer; font-weight:700; }
+
+    .list{ margin:10px 0 0 18px; }
+    .list li{ margin:6px 0; }
+
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    code{ background: #f6f8ff; border:1px solid var(--border); padding:2px 5px; border-radius:6px; }
+    pre{ background:#f6f8ff; border:1px solid var(--border); padding:10px; border-radius:10px; overflow:auto; }
+
+    .help{
+      position:sticky; bottom:0; backdrop-filter:saturate(120%) blur(6px);
+      background: linear-gradient(to top, rgba(210,232,255,0.9), rgba(210,232,255,0.6));
+      border-top:1px solid var(--border); padding:14px 0 20px; margin-top:30px;
+    }
+    .help .bar{ display:flex; align-items:center; justify-content:center; }
+    .btn{
+      appearance:none; border:1px solid var(--border); background:#fff; color:var(--text);
+      padding:10px 16px; border-radius:12px; cursor:pointer; font-weight:700; font-size:14px;
+      box-shadow:0 4px 10px rgba(0,0,0,.05);
+    }
+    .btn.primary{ background:var(--accent); color:#fff; border-color:transparent; }
+    .btn.secondary{ background:#fff; }
+    .btn:active{ transform: translateY(1px); }
+
+    .help-content{ display:none; margin-top:12px; }
+    .help-content.active{ display:block; }
+
+    .field{ display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+    label{ font-weight:700; }
+    input[type="text"], textarea, select{
+      width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--text);
+      font-family:"Times New Roman", Times, serif; font-size:12pt;
+    }
+    textarea{ min-height:70px; resize:vertical; }
+
+    .two-col{ display:grid; grid-template-columns:1fr; gap:10px; }
+    @media (min-width: 700px){ .two-col{ grid-template-columns:1fr 1fr; } }
+
+    .result{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px; margin-top:12px; }
+    .result h3{ margin-top:0; }
+
+    footer{ display:flex; justify-content:space-between; align-items:center; font-size:10pt; opacity:.85; margin:28px 0 40px; width:min(1100px,92%); margin-left:auto; margin-right:auto; }
+    .footer-left{ text-align:left; }
+    .footer-right{ text-align:right; }
+  </style>
+</head>
+<body>
+  <header class="container">
+    <div class="title">StatSphere: Your Data Compass</div>
+    <div class="subtitle">An educational hub to choose, run, interpret, and report statistical tests in R and SPSS.</div>
+  </header>
+
+  <main class="container">
+    <section class="panels" aria-label="Primary Tools">
+      <div class="panel" id="panel-r" role="button" tabindex="0" aria-controls="section-r" aria-expanded="false">
+        <h2>R</h2>
+        <span class="badge">Code examples • Assumptions • Reporting</span>
+      </div>
+      <div class="panel" id="panel-spss" role="button" tabindex="0" aria-controls="section-spss" aria-expanded="false">
+        <h2>SPSS</h2>
+        <span class="badge">Menus • Outputs • Reporting</span>
+      </div>
+    </section>
+
+    <section class="sections">
+      <!-- R SECTION -->
+      <div id="section-r" class="section" aria-label="R Catalogue">
+        <div class="grid">
+          <div class="card">
+            <h3>Mean Comparisons & ANOVA (R)</h3>
+            <details>
+              <summary>Independent-samples t-test</summary>
+              <ul class="list">
+                <li><strong>When to use:</strong> DV numeric, one between-subjects IV with <em>two</em> groups.</li>
+                <li><strong>Assumptions:</strong> independence; ~normal DV within each group; variance homogeneity (Levene). If variances unequal, use Welch.</li>
+                <li><strong>R code:</strong>
+                  <pre class="mono"># Welch t-test (default in t.test when var.equal = FALSE)
+t.test(y ~ group, data = d, var.equal = FALSE)
+
+# Check assumptions
+car::leveneTest(y ~ group, data = d)      # homogeneity
+shapiro.test(d$y[d$group=="A"])          # normality by group</pre>
+                </li>
+                <li><strong>Report:</strong> <em>t</em>(df) = value, <em>p</em> = value, Cohen's <em>d</em>, 95% CI.</li>
+                <li><strong>Alternatives:</strong> Mann–Whitney U if non-normal/outliers and ordinal/continuous DV.</li>
+              </ul>
+            </details>
+            <details>
+              <summary>One-way ANOVA</summary>
+              <ul class="list">
+                <li><strong>When to use:</strong> DV numeric, one between-subjects IV with ≥3 groups.</li>
+                <li><strong>Assumptions:</strong> independence; normality; homogeneity (Levene). Use Welch ANOVA if variances unequal.</li>
+                <li><strong>R code:</strong>
+                  <pre class="mono">aov1 &lt;- aov(y ~ group, data=d)
+summary(aov1)
+car::leveneTest(y ~ group, data=d)
+# Welch ANOVA
+oneway.test(y ~ group, data=d, var.equal=FALSE)
+# Post-hoc (Tukey for homoscedastic)
+TukeyHSD(aov1)
+# Games-Howell for heteroscedastic
+userfriendlyscience::oneway(as.factor(group), y, posthoc = "games-howell", data=d)</pre>
+                </li>
+                <li><strong>Report:</strong> <em>F</em>(df1, df2) = value, <em>p</em>, <em>η</em><sup>2</sup> or partial <em>η</em><sup>2</sup>, post-hoc MD with CI.</li>
+                <li><strong>Alternatives:</strong> Kruskal–Wallis for nonparametric.</li>
+              </ul>
+            </details>
+            <details>
+              <summary>Repeated-measures ANOVA</summary>
+              <ul class="list">
+                <li><strong>When to use:</strong> DV numeric measured on the same subjects across ≥2 levels (within-subjects factor).</li>
+                <li><strong>Assumptions:</strong> sphericity (Mauchly); normality of differences.</li>
+                <li><strong>R code:</strong>
+                  <pre class="mono"># Using afex + emmeans
+aov_rm &lt;- afex::aov_ez(id = "id", dv = "y", within = "time", data=d)
+summary(aov_rm)
+# Sphericity correction is provided; follow-ups
+aemm &lt;- emmeans::emmeans(aov_rm, ~ time)
+emmeans::pairs(aemm, adjust="bonferroni")</pre>
+                </li>
+                <li><strong>Report:</strong> Greenhouse–Geisser-corrected <em>F</em>, <em>p</em>, partial <em>η</em><sup>2</sup>, post-hocs with adjustment.</li>
+                <li><strong>Alternatives:</strong> Friedman test (nonparametric).</li>
+              </ul>
+            </details>
+          </div>
+
+          <div class="card">
+            <h3>Associations & Regression (R)</h3>
+            <details>
+              <summary>Pearson & Spearman Correlation</summary>
+              <ul class="list">
+                <li><strong>When to use:</strong> two numeric variables (Pearson); monotonic but non-normal or ordinal (Spearman).</li>
+                <li><strong>Assumptions:</strong> linearity, normality (Pearson); monotonicity (Spearman).</li>
+                <li><strong>R code:</strong>
+                  <pre class="mono">cor.test(d$x, d$y, method = "pearson")
+cor.test(d$x, d$y, method = "spearman")
+# Diagnostic
+car::qqPlot(d$y); graphics::pairs(d[c("x","y")])</pre>
+                </li>
+                <li><strong>Report:</strong> <em>r</em>(df) = value, <em>p</em>, 95% CI.</li>
+              </ul>
+            </details>
+            <details>
+              <summary>Linear Regression</summary>
+              <ul class="list">
+                <li><strong>When to use:</strong> DV numeric, IVs numeric/categorical.</li>
+                <li><strong>Assumptions:</strong> linearity, independence, homoscedasticity, normal residuals, no multicollinearity.</li>
+                <li><strong>R code:</strong>
+                  <pre class="mono">m &lt;- lm(y ~ x1 + x2 + factor(group), data=d)
+summary(m)
+car::vif(m) # multicollinearity
+plot(m)     # residual diagnostics</pre>
+                </li>
+                <li><strong>Report:</strong> <em>F</em>, <em>R</em><sup>2</sup>, coefficients (β, SE, t, p), CI.</li>
+              </ul>
+            </details>
+            <details>
+              <summary>Logistic Regression</summary>
+              <ul class="list">
+                <li><strong>When to use:</strong> DV binary; IVs numeric/categorical.</li>
+                <li><strong>Assumptions:</strong> independent observations; linearity of logit for numeric IVs; no severe multicollinearity.</li>
+                <li><strong>R code:</strong>
+                  <pre class="mono">glm1 &lt;- glm(y_bin ~ x1 + x2 + factor(group), data=d, family=binomial)
+summary(glm1)
+# Odds ratios
+exp(cbind(OR = coef(glm1), confint(glm1)))</pre>
+                </li>
+                <li><strong>Report:</strong> OR with 95% CI, Wald z, <em>p</em>, model fit (AIC), pseudo-<em>R</em><sup>2</sup>.</li>
+              </ul>
+            </details>
+          </div>
+
+          <div class="card">
+            <h3>Nonparametric & Categorical (R)</h3>
+            <details>
+              <summary>Mann–Whitney U (Wilcoxon rank-sum)</summary>
+              <ul class="list">
+                <li><strong>When to use:</strong> DV ordinal/continuous non-normal; two independent groups.</li>
+                <li><strong>R code:</strong>
+                  <pre class="mono">wilcox.test(y ~ group, data=d, exact=FALSE)
+# Effect size r
+effsize::rank_biserial(y ~ group, data=d)</pre>
+                </li>
+              </ul>
+            </details>
+            <details>
+              <summary>Wilcoxon Signed-Rank</summary>
+              <ul class="list">
+                <li><strong>When to use:</strong> two related measurements.</li>
+                <li><strong>R code:</strong>
+                  <pre class="mono">wilcox.test(d$y1, d$y2, paired=TRUE, exact=FALSE)</pre>
+                </li>
+              </ul>
+            </details>
+            <details>
+              <summary>Chi-square Tests</summary>
+              <ul class="list">
+                <li><strong>When to use:</strong> association between two categorical variables; goodness-of-fit to expected counts.</li>
+                <li><strong>R code:</strong>
+                  <pre class="mono">tab &lt;- table(d$x_cat, d$y_cat)
+chisq.test(tab)           # independence
+fisher.test(tab)          # small expected counts</pre>
+                </li>
+                <li><strong>Report:</strong> χ²(df) = value, <em>p</em>, effect size (Cramér's V).</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPSS SECTION -->
+      <div id="section-spss" class="section" aria-label="SPSS Catalogue">
+        <div class="grid">
+          <div class="card">
+            <h3>Mean Comparisons & ANOVA (SPSS)</h3>
+            <details>
+              <summary>Independent-samples t-test</summary>
+              <ul class="list">
+                <li><strong>When to use:</strong> DV scale, one between-subjects IV with two groups.</li>
+                <li><strong>Run:</strong> Analyze → Compare Means → Independent-Samples T Test. Set DV; set grouping variable and define groups.</li>
+                <li><strong>Check:</strong> Analyze → Descriptive Statistics → Explore (normality, plots). Levene's Test in t-test output.</li>
+                <li><strong>Read:</strong> “Independent Samples Test” table → Levene's Test row, then the appropriate <em>t</em> row (Equal variances assumed/not assumed).</li>
+                <li><strong>Report:</strong> <em>t</em>(df) = value, <em>p</em>, Cohen's <em>d</em>, 95% CI.</li>
+                <li><strong>Alternative:</strong> Mann–Whitney U: Analyze → Nonparametric Tests → Legacy Dialogs → 2 Independent Samples.</li>
+              </ul>
+            </details>
+            <details>
+              <summary>One-way ANOVA</summary>
+              <ul class="list">
+                <li><strong>Run:</strong> Analyze → Compare Means → One-Way ANOVA; Options → Homogeneity of variance; Post Hoc → Tukey (equal variances) or Games–Howell (unequal).</li>
+                <li><strong>Read:</strong> “Test of Homogeneity of Variances”; “ANOVA”; “Multiple Comparisons”.</li>
+                <li><strong>Report:</strong> <em>F</em>(df1, df2), <em>p</em>, effect size (<em>η</em><sup>2</sup>/partial <em>η</em><sup>2</sup>), post-hoc MD & CI.</li>
+              </ul>
+            </details>
+            <details>
+              <summary>Repeated-measures ANOVA</summary>
+              <ul class="list">
+                <li><strong>Run:</strong> Analyze → General Linear Model → Repeated Measures; define within-factor; Add; Specify; Options → Estimates of effect size, Mauchly's test; EM Means → pairwise comparisons.</li>
+                <li><strong>Read:</strong> “Mauchly's Test of Sphericity”; “Tests of Within-Subjects Effects”; “Pairwise Comparisons”.</li>
+                <li><strong>Report:</strong> GG-corrected <em>F</em>, <em>p</em>, partial <em>η</em><sup>2</sup>, adjusted pairwise comparisons.</li>
+              </ul>
+            </details>
+          </div>
+
+          <div class="card">
+            <h3>Associations & Regression (SPSS)</h3>
+            <details>
+              <summary>Pearson & Spearman Correlation</summary>
+              <ul class="list">
+                <li><strong>Run:</strong> Analyze → Correlate → Bivariate; select Pearson or Spearman.</li>
+                <li><strong>Read:</strong> “Correlations” table: correlation coefficient, <em>p</em>, N.</li>
+              </ul>
+            </details>
+            <details>
+              <summary>Linear Regression</summary>
+              <ul class="list">
+                <li><strong>Run:</strong> Analyze → Regression → Linear; Statistics → Estimates, Confidence intervals, Collinearity diagnostics.</li>
+                <li><strong>Read:</strong> “Model Summary” (<em>R</em><sup>2</sup>), “ANOVA”, “Coefficients”.</li>
+              </ul>
+            </details>
+            <details>
+              <summary>Binary Logistic Regression</summary>
+              <ul class="list">
+                <li><strong>Run:</strong> Analyze → Regression → Binary Logistic.</li>
+                <li><strong>Read:</strong> “Variables in the Equation” (B, Wald, Exp(B), CI), “Model Summary”.</li>
+              </ul>
+            </details>
+          </div>
+
+          <div class="card">
+            <h3>Nonparametric & Categorical (SPSS)</h3>
+            <details>
+              <summary>Mann–Whitney U</summary>
+              <ul class="list">
+                <li><strong>Run:</strong> Analyze → Nonparametric Tests → Legacy Dialogs → 2 Independent Samples → Mann–Whitney U.</li>
+                <li><strong>Read:</strong> “Test Statistics”.</li>
+              </ul>
+            </details>
+            <details>
+              <summary>Wilcoxon Signed-Rank</summary>
+              <ul class="list">
+                <li><strong>Run:</strong> Analyze → Nonparametric Tests → Legacy Dialogs → 2 Related Samples → Wilcoxon.</li>
+              </ul>
+            </details>
+            <details>
+              <summary>Chi-square (Independence)</summary>
+              <ul class="list">
+                <li><strong>Run:</strong> Analyze → Descriptive Statistics → Crosstabs → Statistics → Chi-square; Cells → expected counts.</li>
+                <li><strong>Read:</strong> “Chi-Square Tests”; “Symmetric Measures” for Cramér's V.</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HELP AREA -->
+  <div class="help">
+    <div class="container">
+      <div class="bar">
+        <button id="helpBtn" class="btn primary" aria-expanded="false" aria-controls="helpContent">HELP</button>
+      </div>
+      <div id="helpContent" class="help-content" aria-live="polite">
+        <div class="field">
+          <label for="rq">Research Question / Hypothesis</label>
+          <textarea id="rq" placeholder="Type your research question(s) or hypothesis..."></textarea>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="dv">DV (Dependent Variable(s)) <span style="font-weight:400">— comma-separated</span></label>
+            <input id="dv" type="text" placeholder="e.g., memory_score"/>
+          </div>
+          <div class="field">
+            <label for="iv">IV (Independent Variable(s)) <span style="font-weight:400">— comma-separated</span></label>
+            <input id="iv" type="text" placeholder="e.g., group, time"/>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="design">Design</label>
+            <select id="design">
+              <option value="between">Between-subjects</option>
+              <option value="within">Within-subjects (repeated)</option>
+              <option value="mixed">Mixed</option>
+              <option value="correlational">Correlational</option>
+              <option value="regression">Regression/Prediction</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dvType">DV Measurement Level</label>
+            <select id="dvType">
+              <option value="numeric">Numeric (interval/ratio)</option>
+              <option value="ordinal">Ordinal</option>
+              <option value="binary">Binary</option>
+              <option value="categorical">Categorical (nominal, >2)</option>
+              <option value="count">Count</option>
+              <option value="time">Time-to-event</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="ivInfo">IV Details (optional)</label>
+            <input id="ivInfo" type="text" placeholder="e.g., group(2 levels), time(3 levels), covariate(age)"/>
+          </div>
+          <div class="field">
+            <label for="assumptions">Concerns</label>
+            <select id="assumptions">
+              <option value="none">None</option>
+              <option value="nonnormal">Non-normal DV</option>
+              <option value="hetero">Unequal variances</option>
+              <option value="smallN">Small sample size</option>
+              <option value="sphericity">Sphericity likely violated</option>
+            </select>
+          </div>
+        </div>
+        <div class="bar" style="gap:10px;">
+          <button id="genBtn" class="btn secondary">Generate Answer</button>
+        </div>
+        <div id="result" class="result" hidden>
+          <h3>Recommended Analysis</h3>
+          <div id="rec-body"></div>
+          <p style="font-size:11pt; opacity:.8; margin-top:10px;">Generated with a rules engine. Connect to ChatGPT for richer, updated guidance and auto-tailored code & reporting.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="container">
+    <div class="footer-left">Created by Psy.G.Al</div>
+    <div class="footer-right">© 2025 Psychology Pulse. All Rights Reserved</div>
+  </footer>
+
+  <script>
+    // Panel toggling
+    const panelR = document.getElementById('panel-r');
+    const panelS = document.getElementById('panel-spss');
+    const secR = document.getElementById('section-r');
+    const secS = document.getElementById('section-spss');
+
+    function openSection(which){
+      if(which === 'r'){
+        secR.classList.add('active'); secS.classList.remove('active');
+        panelR.setAttribute('aria-expanded','true');
+        panelS.setAttribute('aria-expanded','false');
+        secR.scrollIntoView({behavior:'smooth', block:'start'});
+      } else {
+        secS.classList.add('active'); secR.classList.remove('active');
+        panelS.setAttribute('aria-expanded','true');
+        panelR.setAttribute('aria-expanded','false');
+        secS.scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    }
+    panelR.addEventListener('click', () => openSection('r'));
+    panelS.addEventListener('click', () => openSection('s'));
+    panelR.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ openSection('r'); }});
+    panelS.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ openSection('s'); }});
+
+    // Start with R open for discoverability
+    openSection('r');
+
+    // HELP panel toggle
+    const helpBtn = document.getElementById('helpBtn');
+    const helpContent = document.getElementById('helpContent');
+    helpBtn.addEventListener('click', ()=>{
+      const active = helpContent.classList.toggle('active');
+      helpBtn.setAttribute('aria-expanded', active ? 'true' : 'false');
+    });
+
+    // Simple rules engine for recommendations
+    const genBtn = document.getElementById('genBtn');
+    const res = document.getElementById('result');
+    const recBody = document.getElementById('rec-body');
+
+    function parseLevels(ivInfo){
+      const info = { factors:[], covariates:[] };
+      if(!ivInfo) return info;
+      ivInfo.split(',').map(s=>s.trim()).forEach(tok =>{
+        const m = tok.match(/([^()]+)\(([^)]+)\)/);
+        if(m){
+          const name = m[1].trim();
+          const inside = m[2].toLowerCase();
+          if(inside.includes('covariate') || inside.includes('cont') || inside.includes('numeric')){
+            info.covariates.push(name);
+          } else if(inside.includes('level')){
+            const lv = parseInt(inside.replace(/\D+/g,'')) || NaN;
+            info.factors.push({name, levels: lv || 0});
+          } else {
+            info.factors.push({name, levels: 0});
+          }
+        } else if(tok){
+          info.factors.push({name: tok, levels: 0});
+        }
+      });
+      return info;
+    }
+
+    function recommend({design, dvType, ivDetails}){
+      const R = (s) => `<span class="mono">${s}</span>`;
+
+      const tpl = {
+        ttest_ind: {
+          name: 'Independent-samples t-test (Welch by default)',
+          why: 'Numeric DV; one between-subjects factor with two groups.',
+          assumptions: 'Independence; approximately normal DV per group; homogeneity of variances (if not, use Welch).',
+          r: `${R('t.test(y ~ group, data=d, var.equal=FALSE)')}\n${R('car::leveneTest(y ~ group, data=d)')}`,
+          spss: 'Analyze → Compare Means → Independent-Samples T Test; check Levene in output.',
+          report: 't(df) = value, p = value, Cohen\'s d, 95% CI.',
+          alt: 'Mann–Whitney U if assumptions are violated.'
+        },
+        oneway: {
+          name: 'One-way ANOVA (or Welch ANOVA)',
+          why: 'Numeric DV; one factor with ≥3 independent groups.',
+          assumptions: 'Normality; homogeneity (Levene). Use Welch if unequal variances.',
+          r: `${R('aov(y ~ group, data=d)')}, ${R('oneway.test(y ~ group, data=d, var.equal=FALSE)')}`,
+          spss: 'Analyze → Compare Means → One-Way ANOVA; Post Hoc: Tukey or Games–Howell.',
+          report: 'F(df1, df2) = value, p, η² or partial η²; post-hoc MD & CI.',
+          alt: 'Kruskal–Wallis if nonparametric.'
+        },
+        rm_anova: {
+          name: 'Repeated-measures ANOVA',
+          why: 'Numeric DV measured ≥2 times within subjects.',
+          assumptions: 'Sphericity (Mauchly); normality of differences.',
+          r: `${R('afex::aov_ez(id="id", dv="y", within="time", data=d)')}`,
+          spss: 'Analyze → GLM → Repeated Measures; check Mauchly and apply GG/HF corrections.',
+          report: 'F (GG-corrected), p, partial η²; adjusted pairwise comparisons.',
+          alt: 'Friedman test (nonparametric) or linear mixed model.'
+        },
+        twoway: {
+          name: 'Two-way ANOVA',
+          why: 'Numeric DV; two between-subjects categorical factors.',
+          assumptions: 'Normality; homogeneity of variances; independence.',
+          r: `${R('aov(y ~ A*B, data=d)')}`,
+          spss: 'Analyze → GLM → Univariate; Factors: A, B; check interaction.',
+          report: 'F for main effects and interaction, p, partial η²; simple effects as needed.',
+          alt: 'Aligned ranks or robust ANOVA if assumptions fail.'
+        },
+        corr: {
+          name: 'Correlation (Pearson / Spearman)',
+          why: 'Relationship between two numeric variables.',
+          assumptions: 'Linearity & normality (Pearson); monotonicity (Spearman).',
+          r: `${R('cor.test(x, y, method="pearson")')} or ${R('cor.test(x, y, method="spearman")')}`,
+          spss: 'Analyze → Correlate → Bivariate.',
+          report: 'r(df) = value, p, 95% CI.',
+          alt: 'Kendall\'s τ for ordinal/small samples.'
+        },
+        lm: {
+          name: 'Linear Regression',
+          why: 'Numeric DV predicted by one or more IVs (numeric/categorical).',
+          assumptions: 'Linearity, independence, homoscedasticity, normal residuals, no multicollinearity.',
+          r: `${R('lm(y ~ x1 + x2 + factor(group), data=d)')}`,
+          spss: 'Analyze → Regression → Linear.',
+          report: 'R², F, β (SE, t, p), 95% CI.',
+          alt: 'Robust regression if outliers/heteroscedasticity.'
+        },
+        logit: {
+          name: 'Binary Logistic Regression',
+          why: 'Binary DV predicted by IVs.',
+          assumptions: 'Independence; linearity of the logit for numeric IVs; no severe multicollinearity.',
+          r: `${R('glm(y ~ x1 + x2, family=binomial, data=d)')}; OR & 95% CI via exp(coef).`,
+          spss: 'Analyze → Regression → Binary Logistic.',
+          report: 'OR (95% CI), Wald z, p; model fit (AIC), pseudo-R².',
+          alt: 'Firth correction for separation; exact methods for small N.'
+        },
+        chisq: {
+          name: 'Chi-square Test of Independence',
+          why: 'Association between two categorical variables.',
+          assumptions: 'Expected cell counts ≥ 5 (rule of thumb).',
+          r: `${R('chisq.test(table(x, y))')} (use ${R('fisher.test')} if expected counts are small)`,
+          spss: 'Descriptive Statistics → Crosstabs → Statistics → Chi-square.',
+          report: 'χ²(df) = value, p; Cramér\'s V for effect size.',
+          alt: 'Fisher\'s exact test for small samples.'
+        }
+      };
+
+      const { factors } = parseLevels(ivDetails || '');
+      const fCount = factors.length;
+
+      if(dvType === 'numeric'){
+        if(design === 'correlational') return [tpl.corr];
+        if(design === 'regression') return [tpl.lm];
+        if(fCount === 0){ return [tpl.lm]; }
+        if(fCount === 1){
+          const lv = factors[0].levels;
+          if(lv === 2){ return [tpl.ttest_ind]; }
+          if(lv && lv >= 3){ return [tpl.oneway]; }
+          return [tpl.oneway];
+        }
+        if(design === 'within'){ return [tpl.rm_anova]; }
+        if(fCount >= 2){ return [tpl.twoway]; }
+        return [tpl.lm];
+      }
+
+      if(dvType === 'ordinal'){
+        return [{
+          name:'Ordinal Outcomes: Mann–Whitney / Kruskal–Wallis or Ordinal Logistic',
+          why:'Ordinal DV with group comparisons or predictors.',
+          assumptions:'Stochastic ordering for rank tests; proportional odds for ordinal logistic.',
+          r:`${R('wilcox.test(y ~ group, data=d)')} • ${R('kruskal.test(y ~ group, data=d)')} • ${R('MASS::polr(y ~ x1 + x2, data=d)')}`,
+          spss:'Nonparametric Tests (Legacy Dialogs) or Analyze → Regression → Ordinal.',
+          report:'Test statistic, p; OR for ordinal logistic with 95% CI.',
+          alt:'Median regression; robust ranks.'
+        }];
+      }
+
+      if(dvType === 'binary'){
+        return [tpl.logit];
+      }
+
+      if(dvType === 'categorical'){
+        if(factors.length >= 1) return [tpl.chisq];
+        return [tpl.logit];
+      }
+
+      return [{ name:'Insufficient information', why:'Please specify DV type/design.', assumptions:'—', r:'—', spss:'—', report:'—', alt:'—' }];
+    }
+
+    function render(recList){
+      return recList.map(r => `
+        <div class="card" style="border:1px dashed var(--border); margin:8px 0;">
+          <h4 style="margin:6px 0 4px;">${r.name}</h4>
+          <div><strong>Why:</strong> ${r.why}</div>
+          <div><strong>Assumptions:</strong> ${r.assumptions}</div>
+          <div style="margin-top:6px;"><strong>R:</strong> ${r.r}</div>
+          <div style="margin-top:6px;"><strong>SPSS:</strong> ${r.spss}</div>
+          <div style="margin-top:6px;"><strong>What to report:</strong> ${r.report}</div>
+          <div style="margin-top:6px;"><strong>Alternatives:</strong> ${r.alt}</div>
+        </div>`).join('');
+    }
+
+    genBtn.addEventListener('click', ()=>{
+      const design = document.getElementById('design').value;
+      const dvType = document.getElementById('dvType').value;
+      const ivDetails = document.getElementById('ivInfo').value;
+
+      const recs = recommend({design, dvType, ivDetails});
+      recBody.innerHTML = render(recs);
+      res.hidden = false;
+      res.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  </script>
+</body>
+</html>
